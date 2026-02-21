@@ -2,75 +2,90 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import React from "react";
-import { SafeAreaView, StyleSheet } from "react-native";
+import { StyleSheet, View, Platform } from "react-native";
 import { Provider as PaperProvider } from "react-native-paper";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors, Shadow, Spacing } from "../../constants/theme";
 
 export default function Layout() {
+  const insets = useSafeAreaInsets();
+
   return (
     <PaperProvider>
-      {/* Status bar */}
-      <StatusBar style="dark" backgroundColor="#f2f6fc" />
-
-      <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
+      <View style={styles.container}>
         <Tabs
           screenOptions={{
             headerShown: false,
             tabBarStyle: {
-              backgroundColor: "#ffffff",
-              borderTopWidth: 0.5,
-              borderTopColor: "#ddd",
-              height: 60,
-              paddingBottom: 8,
+              backgroundColor: Colors.light.card,
+              borderTopWidth: 1,
+              borderTopColor: Colors.light.border,
+              height: 60 + (Platform.OS === 'ios' ? insets.bottom : 10),
+              paddingBottom: Platform.OS === 'ios' ? insets.bottom : 10,
+              paddingTop: 8,
+              ...Shadow.medium,
+              elevation: 8,
             },
-            tabBarActiveTintColor: "#0056b3",
-            tabBarInactiveTintColor: "gray",
+            tabBarActiveTintColor: Colors.light.tint,
+            tabBarInactiveTintColor: Colors.light.textSecondary,
+            tabBarLabelStyle: {
+              fontSize: 12,
+              fontWeight: '600',
+              marginBottom: 4,
+            },
           }}
         >
-          {/* Dashboard (Home) */}
           <Tabs.Screen
             name="index"
             options={{
-              title: "Home",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="speedometer" size={size} color={color} />
+              title: "Dashboard",
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "speedometer" : "speedometer-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
 
-          {/* Reminders */}
           <Tabs.Screen
             name="reminders"
             options={{
               title: "Reminders",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="notifications" size={size} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "notifications" : "notifications-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
 
-          {/* Chat Screen */}
-          
-
-          {/* Profile */}
           <Tabs.Screen
             name="profile"
             options={{
               title: "Profile",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="person" size={size} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "person" : "person-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
         </Tabs>
-      </SafeAreaView>
+      </View>
     </PaperProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
-    backgroundColor: "#f2f6fc",
-    paddingTop: 40,
+    backgroundColor: Colors.light.background,
   },
 });

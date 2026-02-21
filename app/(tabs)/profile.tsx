@@ -1,162 +1,244 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View, Platform, StatusBar, TouchableOpacity } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { Colors, Spacing, Shadow } from "../../constants/theme";
 
 export default function ProfileScreen() {
   const patient = {
     name: 'John Doe',
     age: 72,
     gender: 'Male',
-    condition: 'Spinal Cord Injury', // ✅ Updated condition
+    condition: 'Spinal Cord Injury',
+    bloodType: 'O+',
     caregiver: 'Sarah Johnson',
     contact: '+91 98765 43210',
     address: '42, Green Meadows, Chennai, India',
   };
 
   return (
-    <LinearGradient
-      colors={['#aee6ff', '#66b3ff', '#0077cc']} // 🌤 lighter top, deeper bottom
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0, y: 1 }}
-      style={styles.gradient}
-    >
-      <ScrollView contentContainerStyle={styles.scroll}>
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header Section */}
-        <View style={styles.headerContainer}>
-          <Text style={styles.headerTitle}>👤 Patient Profile</Text>
-
-          <View style={styles.avatarWrapper}>
-            <Image
-              source={{
-                uri: 'https://static.vecteezy.com/system/resources/previews/048/413/021/non_2x/old-man-on-wheelchair-alone-against-transparent-background-free-png.png',
-              }}
-              style={styles.avatar}
-              resizeMode="contain" // ✅ Ensures full image fits without cropping
-            />
+        <View style={styles.header}>
+          <View style={styles.avatarContainer}>
+            <View style={styles.avatarWrapper}>
+              <Image
+                source={{
+                  uri: 'https://static.vecteezy.com/system/resources/previews/048/413/021/non_2x/old-man-on-wheelchair-alone-against-transparent-background-free-png.png',
+                }}
+                style={styles.avatar}
+                resizeMode="contain"
+              />
+            </View>
+            <View style={styles.onlineBadge} />
           </View>
-
           <Text style={styles.name}>{patient.name}</Text>
           <Text style={styles.condition}>{patient.condition}</Text>
         </View>
 
-        {/* Info Card */}
-        <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Personal Information</Text>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Age</Text>
-            <Text style={styles.value}>{patient.age}</Text>
+        {/* Info Grid */}
+        <View style={styles.statsContainer}>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Age</Text>
+            <Text style={styles.statValue}>{patient.age}</Text>
           </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Gender</Text>
-            <Text style={styles.value}>{patient.gender}</Text>
+          <View style={styles.statDivider} />
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Blood</Text>
+            <Text style={styles.statValue}>{patient.bloodType}</Text>
           </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Condition</Text>
-            <Text style={styles.value}>{patient.condition}</Text>
+          <View style={styles.statDivider} />
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Gender</Text>
+            <Text style={styles.statValue}>{patient.gender}</Text>
           </View>
-
-          <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Caregiver Details</Text>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Name</Text>
-            <Text style={styles.value}>{patient.caregiver}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Contact</Text>
-            <Text style={styles.value}>{patient.contact}</Text>
-          </View>
-
-          <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Address</Text>
-          <Text style={styles.address}>{patient.address}</Text>
         </View>
+
+        {/* Details Card */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Medical Information</Text>
+          <DetailRow icon="medical" label="Diagnosis" value={patient.condition} />
+          <DetailRow icon="person" label="Primary Care" value={patient.caregiver} />
+
+          <Text style={[styles.sectionTitle, { marginTop: Spacing.lg }]}>Contact Logistics</Text>
+          <DetailRow icon="call" label="Emergency" value={patient.contact} />
+          <DetailRow icon="location" label="Residence" value={patient.address} last />
+        </View>
+
+        <TouchableOpacity
+          style={styles.editButton}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="create-outline" size={20} color={Colors.light.white} />
+          <Text style={styles.editButtonText}>Update Records</Text>
+        </TouchableOpacity>
       </ScrollView>
-    </LinearGradient>
+    </View>
+  );
+}
+
+function DetailRow({ icon, label, value, last }: any) {
+  return (
+    <View style={[styles.infoRow, last && { borderBottomWidth: 0 }]}>
+      <View style={styles.infoIcon}>
+        <Ionicons name={icon} size={20} color={Colors.light.tint} />
+      </View>
+      <View style={styles.infoContent}>
+        <Text style={styles.label}>{label}</Text>
+        <Text style={styles.value}>{value}</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: {
+  container: {
     flex: 1,
+    backgroundColor: Colors.light.background,
   },
   scroll: {
-    alignItems: 'center',
-    paddingVertical: 50,
+    paddingBottom: 40,
   },
-  headerContainer: {
+  header: {
     alignItems: 'center',
-    marginBottom: 25,
+    paddingTop: Platform.OS === 'ios' ? 80 : 60,
+    backgroundColor: Colors.light.card,
+    paddingBottom: Spacing.xl,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    ...Shadow.medium,
   },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#004080',
-    marginBottom: 20,
+  avatarContainer: {
+    position: 'relative',
+    marginBottom: Spacing.md,
   },
   avatarWrapper: {
-    backgroundColor: '#e0f7ff',
-    padding: 12,
-    borderRadius: 100,
-    shadowColor: '#0077cc',
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 10,
+    backgroundColor: Colors.light.background,
+    padding: 8,
+    borderRadius: 60,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   avatar: {
-    width: 130, // ✅ Increased width for better image visibility
-    height: 130,
+    width: 100,
+    height: 100,
+  },
+  onlineBadge: {
+    position: 'absolute',
+    bottom: 5,
+    right: 5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: Colors.light.success,
+    borderWidth: 3,
+    borderColor: Colors.light.card,
   },
   name: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#ffffff',
-    marginTop: 15,
+    fontSize: 24,
+    fontWeight: '800',
+    color: Colors.light.text,
   },
   condition: {
+    fontSize: 14,
+    color: Colors.light.tint,
+    fontWeight: '600',
+    marginTop: 4,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    backgroundColor: Colors.light.card,
+    marginHorizontal: Spacing.lg,
+    marginTop: -Spacing.lg,
+    borderRadius: 20,
+    padding: Spacing.md,
+    ...Shadow.small,
+  },
+  statBox: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statDivider: {
+    width: 1,
+    height: '60%',
+    backgroundColor: Colors.light.border,
+    alignSelf: 'center',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: Colors.light.textSecondary,
+    fontWeight: '500',
+  },
+  statValue: {
     fontSize: 16,
-    color: '#e0f7ff',
-    marginTop: 5,
-    fontStyle: 'italic',
+    fontWeight: '700',
+    color: Colors.light.text,
+    marginTop: 2,
   },
   card: {
-    backgroundColor: '#fff',
-    width: '90%',
-    borderRadius: 20,
-    padding: 25,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
+    backgroundColor: Colors.light.card,
+    margin: Spacing.lg,
+    borderRadius: 24,
+    padding: Spacing.lg,
+    ...Shadow.small,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0056b3',
-    marginBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e6f0ff',
-    paddingBottom: 5,
+    fontSize: 14,
+    fontWeight: '800',
+    color: Colors.light.textSecondary,
+    marginBottom: Spacing.md,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   infoRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#f0f0f0',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.light.background,
+  },
+  infoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: Colors.light.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  infoContent: {
+    flex: 1,
   },
   label: {
-    fontSize: 16,
-    color: '#555',
-    fontWeight: '500',
+    fontSize: 12,
+    color: Colors.light.textSecondary,
+    marginBottom: 2,
   },
   value: {
-    fontSize: 16,
-    color: '#0077cc',
-    fontWeight: '600',
-  },
-  address: {
     fontSize: 15,
-    color: '#333',
-    marginTop: 6,
-    lineHeight: 22,
+    fontWeight: '600',
+    color: Colors.light.text,
+    lineHeight: 20,
+  },
+  editButton: {
+    flexDirection: 'row',
+    backgroundColor: Colors.light.tint,
+    marginHorizontal: Spacing.lg,
+    paddingVertical: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    ...Shadow.medium,
+  },
+  editButtonText: {
+    color: Colors.light.white,
+    fontWeight: '700',
+    fontSize: 16,
   },
 });

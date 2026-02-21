@@ -1,53 +1,77 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Professional Health Tech Design System
+ * Focuses on clarity, trust, and accessibility for caretakers.
  */
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const palette = {
+  primary: '#0B4A8F', // Trustworthy deep blue
+  primaryLight: '#E6F0F9',
+  secondary: '#10B981', // Healthy green for success/positive status
+  accent: '#F59E0B',    // Soft amber for alerts/reminders
+  error: '#EF4444',     // Clear red for critical alerts (e.g., falls)
+  background: '#F8FAFC', // Soft off-white for reduced eye strain
+  white: '#FFFFFF',
+  textMain: '#1E293B',   // Slate-900 for high readability
+  textSecondary: '#64748B', // Slate-500 for secondary info
+  border: '#E2E8F0',     // Light border
+};
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: palette.textMain,
+    textSecondary: palette.textSecondary,
+    background: palette.background,
+    tint: palette.primary,
+    icon: palette.textSecondary,
+    tabIconDefault: palette.textSecondary,
+    tabIconSelected: palette.primary,
+    card: palette.white,
+    border: palette.border,
+    success: palette.secondary,
+    error: palette.error,
+    warning: palette.accent,
+    white: palette.white,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: '#F1F5F9',
+    textSecondary: '#94A3B8',
+    background: '#0F172A',
+    tint: palette.primaryLight,
+    icon: '#94A3B8',
+    tabIconDefault: '#94A3B8',
+    tabIconSelected: '#F8FAFC',
+    card: '#1E293B',
+    border: '#334155',
+    success: palette.secondary,
+    error: palette.error,
+    warning: palette.accent,
+    white: palette.white,
   },
 };
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+};
+
+export const Shadow = {
+  small: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 2,
   },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+  medium: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+};

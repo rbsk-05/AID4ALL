@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Animated,
   Easing,
@@ -14,12 +14,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { Colors, Spacing, Shadow } from "../../constants/theme";
 
 export default function ChatScreen() {
-  const [messages, setMessages] = useState<{ sender: string; text: string }[]>([]);
+  const [messages, setMessages] = useState<{ sender: string; text: string }[]>([
+    { sender: "bot", text: "Hello! I'm Aid4All. How can I assist you with your patient today?" }
+  ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const flatListRef = useRef<FlatList>(null);
 
   const sendMessage = async () => {
     if (!input.trim() || loading) return;
@@ -35,13 +40,13 @@ export default function ChatScreen() {
       const data = await res.json();
       const botMsg = {
         sender: "bot",
-        text: data.reply || "⚠ No response from AI model.",
+        text: data.reply || "I'm sorry, I couldn't process that. Could you try again?",
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
       const errorMsg = {
         sender: "bot",
-        text: "⚠ Server not responding. Please try again later.",
+        text: "Connected health services are temporarily unavailable.",
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -49,76 +54,106 @@ export default function ChatScreen() {
     }
   };
 
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [messages, loading]);
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
+
       {/* 🌿 Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.backBtn}>←</Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.headerAction}
+        >
+          <Ionicons name="chevron-back" size={24} color={Colors.light.text} />
         </TouchableOpacity>
-        <Image
-          source={{
-            uri: "https://cdn-icons-png.flaticon.com/512/2966/2966488.png",
-          }}
-          style={styles.logo}
-        />
-        <Text style={styles.title}>Aid4All</Text>
+        <View style={styles.headerInfo}>
+          <Image
+            source={{
+              uri: "https://cdn-icons-png.flaticon.com/512/2966/2966488.png",
+            }}
+            style={styles.logo}
+          />
+          <View>
+            <Text style={styles.title}>Aid4All</Text>
+            <Text style={styles.subtitle}>Health AI Assistant</Text>
+          </View>
+        </View>
+        <View style={styles.headerAction} />
       </View>
 
       {/* 💬 Chat Area */}
       <FlatList
+        ref={flatListRef}
         data={messages}
         renderItem={({ item }) => (
           <View
             style={[
-              styles.message,
-              item.sender === "user" ? styles.user : styles.bot,
+              styles.messageWrapper,
+              item.sender === "user" ? styles.userMsgWrapper : styles.botMsgWrapper,
             ]}
           >
-            <Text
+            <View
               style={[
-                styles.text,
-                item.sender === "user" ? styles.userText : styles.botText,
+                styles.messageBubble,
+                item.sender === "user" ? styles.userBubble : styles.botBubble,
               ]}
             >
-              {item.text}
-            </Text>
+              <Text
+                style={[
+                  styles.messageText,
+                  item.sender === "user" ? styles.userText : styles.botText,
+                ]}
+              >
+                {item.text}
+              </Text>
+            </View>
           </View>
         )}
         keyExtractor={(_, i) => i.toString()}
-        contentContainerStyle={{ paddingBottom: 80 }}
+        contentContainerStyle={styles.chatList}
+        showsVerticalScrollIndicator={false}
       />
 
       {/* ⏳ Typing Indicator */}
       {loading && <TypingIndicator />}
 
       {/* ✏ Input Field */}
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Ask Aid4All something..."
-          value={input}
-          onChangeText={setInput}
-          editable={!loading}
-          placeholderTextColor="#aaa"
-        />
-        <TouchableOpacity
-          style={[styles.sendBtn, loading && { opacity: 0.5 }]}
-          onPress={sendMessage}
-          disabled={loading}
-        >
-          <Text style={styles.sendText}>Send</Text>
-        </TouchableOpacity>
+      <View style={styles.footer}>
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="Ask medical question or status..."
+            value={input}
+            onChangeText={setInput}
+            editable={!loading}
+            placeholderTextColor={Colors.light.textSecondary}
+            multiline
+          />
+          <TouchableOpacity
+            style={[styles.sendBtn, (!input.trim() || loading) && styles.sendBtnDisabled]}
+            onPress={sendMessage}
+            disabled={!input.trim() || loading}
+          >
+            <Ionicons name="send" size={20} color={Colors.light.white} />
+          </TouchableOpacity>
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-/* 💬 Animated Typing Indicator Component */
 function TypingIndicator() {
   const dot1 = new Animated.Value(0);
   const dot2 = new Animated.Value(0);
@@ -157,7 +192,6 @@ function TypingIndicator() {
         <Animated.View style={[styles.dot, { opacity: dot2 }]} />
         <Animated.View style={[styles.dot, { opacity: dot3 }]} />
       </View>
-      <Text style={styles.typingText}>Aid4All is thinking...</Text>
     </View>
   );
 }
@@ -165,108 +199,126 @@ function TypingIndicator() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f0f9ff",
+    backgroundColor: Colors.light.background,
   },
   header: {
-    backgroundColor: "#007bff",
+    backgroundColor: Colors.light.card,
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 5,
+    justifyContent: "space-between",
+    paddingTop: Platform.OS === 'ios' ? 50 : 20,
+    paddingBottom: 15,
+    paddingHorizontal: 15,
+    ...Shadow.small,
+    zIndex: 10,
   },
-  backBtn: {
-    color: "#fff",
-    fontSize: 24,
-    marginRight: 10,
+  headerAction: {
+    width: 40,
   },
-  logo: { width: 32, height: 32, marginRight: 10 },
+  headerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  logo: { width: 36, height: 36 },
   title: {
-    fontSize: 22,
-    color: "#fff",
-    fontWeight: "bold",
+    fontSize: 18,
+    color: Colors.light.text,
+    fontWeight: "800",
   },
-  message: {
+  subtitle: {
+    fontSize: 12,
+    color: Colors.light.success,
+    fontWeight: "600",
+  },
+  chatList: {
+    padding: 16,
+    paddingBottom: 20,
+  },
+  messageWrapper: {
+    flexDirection: 'row',
+    marginVertical: 4,
+  },
+  userMsgWrapper: {
+    justifyContent: 'flex-end',
+  },
+  botMsgWrapper: {
+    justifyContent: 'flex-start',
+  },
+  messageBubble: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 20,
+    maxWidth: '85%',
+    ...Shadow.small,
+  },
+  userBubble: {
+    backgroundColor: Colors.light.tint,
+    borderBottomRightRadius: 4,
+  },
+  botBubble: {
+    backgroundColor: Colors.light.card,
+    borderBottomLeftRadius: 4,
+  },
+  messageText: {
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  userText: { color: Colors.light.white },
+  botText: { color: Colors.light.text },
+  footer: {
     padding: 12,
-    marginVertical: 6,
-    marginHorizontal: 10,
-    borderRadius: 16,
-    maxWidth: "80%",
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 3,
-    elevation: 2,
+    paddingBottom: Platform.OS === 'ios' ? 30 : 12,
+    backgroundColor: Colors.light.card,
+    ...Shadow.medium,
   },
-  user: {
-    alignSelf: "flex-end",
-    backgroundColor: "#007bff",
-  },
-  bot: {
-    alignSelf: "flex-start",
-    backgroundColor: "#ffffff",
-  },
-  text: { fontSize: 15 },
-  userText: { color: "#fff" },
-  botText: { color: "#333" },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderTopWidth: 1,
-    borderColor: "#ddd",
-    position: "absolute",
-    bottom: 0,
-    width: "100%",
+    backgroundColor: Colors.light.background,
+    borderRadius: 25,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: Colors.light.border,
   },
   input: {
     flex: 1,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    height: 45,
-    backgroundColor: "#f9f9f9",
-    color: "#000",
+    fontSize: 15,
+    maxHeight: 100,
+    color: Colors.light.text,
+    paddingVertical: 8,
   },
   sendBtn: {
-    backgroundColor: "#007bff",
-    borderRadius: 25,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    marginLeft: 8,
+    backgroundColor: Colors.light.tint,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 10,
   },
-  sendText: {
-    color: "#fff",
-    fontWeight: "bold",
+  sendBtnDisabled: {
+    opacity: 0.5,
   },
   typingContainer: {
-    flexDirection: "column",
-    alignItems: "center",
-    marginBottom: 10,
+    paddingHorizontal: 16,
+    marginBottom: 8,
   },
   typingBubble: {
     flexDirection: "row",
-    backgroundColor: "#e0f0ff",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    backgroundColor: Colors.light.card,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderRadius: 20,
-    marginBottom: 5,
+    alignSelf: 'flex-start',
+    ...Shadow.small,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#007bff",
-    marginHorizontal: 3,
-  },
-  typingText: {
-    color: "#555",
-    fontStyle: "italic",
-    fontSize: 12,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.light.tint,
+    marginHorizontal: 2,
   },
 });
